@@ -99,6 +99,7 @@ const Profile = () => {
         return <p className="p-6">Loading profile...</p>;
     }
 
+
     return (
         <div className="p-6 max-w-3xl">
 
@@ -114,6 +115,7 @@ const Profile = () => {
                 <p className="text-green-600 mb-4">{message}</p>
             )}
 
+            {/* Personal Information */}
             <div className="bg-white rounded-xl shadow-sm p-6">
 
                 <h2 className="text-lg font-semibold mb-5">
@@ -160,79 +162,7 @@ const Profile = () => {
                             disabled
                             className="w-full border rounded-lg p-3 bg-gray-100 capitalize"
                         />
-
-
-                        <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
-                            <h2 className="text-lg font-semibold mb-5">
-                                Change Password
-                            </h2>
-
-                            {passwordError && (
-                                <p className="text-red-500 mb-4">{passwordError}</p>
-                            )}
-
-                            {passwordMessage && (
-                                <p className="text-green-600 mb-4">{passwordMessage}</p>
-                            )}
-
-                            <form onSubmit={handleChangePassword} className="space-y-4">
-
-                                <div>
-                                    <label className="block mb-2 font-medium">
-                                        Current Password
-                                    </label>
-                                    <input
-                                        type="password"
-                                        name="currentPassword"
-                                        value={passwordData.currentPassword}
-                                        onChange={handlePasswordChange}
-                                        required
-                                        className="w-full border rounded-lg p-3"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block mb-2 font-medium">
-                                        New Password
-                                    </label>
-                                    <input
-                                        type="password"
-                                        name="newPassword"
-                                        value={passwordData.newPassword}
-                                        onChange={handlePasswordChange}
-                                        minLength={8}
-                                        required
-                                        className="w-full border rounded-lg p-3"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block mb-2 font-medium">
-                                        Confirm New Password
-                                    </label>
-                                    <input
-                                        type="password"
-                                        name="confirmPassword"
-                                        value={passwordData.confirmPassword}
-                                        onChange={handlePasswordChange}
-                                        minLength={8}
-                                        required
-                                        className="w-full border rounded-lg p-3"
-                                    />
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700"
-                                >
-                                    Change Password
-                                </button>
-
-                            </form>
-                        </div>
-
                     </div>
-
 
                     <button
                         type="submit"
@@ -243,8 +173,84 @@ const Profile = () => {
 
                 </form>
             </div>
+
+            {/* Change Password */}
+            <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
+
+                <h2 className="text-lg font-semibold mb-5">
+                    Change Password
+                </h2>
+
+                {passwordError && (
+                    <p className="text-red-500 mb-4">{passwordError}</p>
+                )}
+
+                {passwordMessage && (
+                    <p className="text-green-600 mb-4">{passwordMessage}</p>
+                )}
+
+                <form onSubmit={handleChangePassword} className="space-y-4">
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            Current Password
+                        </label>
+
+                        <input
+                            type="password"
+                            name="currentPassword"
+                            value={passwordData.currentPassword}
+                            onChange={handlePasswordChange}
+                            required
+                            className="w-full border rounded-lg p-3"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            New Password
+                        </label>
+
+                        <input
+                            type="password"
+                            name="newPassword"
+                            value={passwordData.newPassword}
+                            onChange={handlePasswordChange}
+                            minLength={8}
+                            required
+                            className="w-full border rounded-lg p-3"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            Confirm New Password
+                        </label>
+
+                        <input
+                            type="password"
+                            name="confirmPassword"
+                            value={passwordData.confirmPassword}
+                            onChange={handlePasswordChange}
+                            minLength={8}
+                            required
+                            className="w-full border rounded-lg p-3"
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700"
+                    >
+                        Change Password
+                    </button>
+
+                </form>
+            </div>
+
         </div>
     );
+
 };
 
 export default Profile;

@@ -6,7 +6,6 @@ import EmployeeDashboard from "./pages/employee/Dashboard";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import ManagerLayout from "./layouts/ManagerLayout";
 import EmployeeLayout from "./layouts/EmployeeLayout";
-import Projects from "./pages/manager/Projects";
 import CreateProject from "./pages/manager/CreateProject";
 import EditProject from "./pages/manager/EditProject";
 import ProjectDetails from "./pages/manager/ProjectDetails";
@@ -14,7 +13,11 @@ import Tasks from "./pages/manager/Tasks";
 import CreateTask from "./pages/manager/CreateTask";
 import EditTask from "./pages/manager/EditTask";
 import Employees from "./pages/manager/Employees";
-import Profile from "./pages/manager/Profile";
+import Profile from "./pages/common/Profile";
+import Projects from "./pages/manager/projects";
+import EmployeeProjects from "./pages/employee/EmployeeProjects";
+import EmployeeProjectDetails from "./pages/employee/EmployeeProjectDetails";
+import EmployeeTask from "./pages/employee/EmployeeTask";
 
 function App() {
   return (
@@ -61,7 +64,7 @@ function App() {
           <Route path="dashboard" element={<ManagerDashboard />} />
           <Route path="projects" element={<Projects />} />
           <Route path="tasks" element={<Tasks />} />
-          <Route path="profile" element={<ManagerDashboard />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
 
         {/* Employee Routes with Layout */}
@@ -75,9 +78,13 @@ function App() {
         >
           <Route index element={<EmployeeDashboard />} />
           <Route path="dashboard" element={<EmployeeDashboard />} />
-          <Route path="projects" element={<EmployeeDashboard />} />
-          <Route path="tasks" element={<EmployeeDashboard />} />
-          <Route path="profile" element={<EmployeeDashboard />} />
+          <Route path="projects" element={<EmployeeProjects />} />
+          <Route
+            path="projects/:projectId"
+            element={<EmployeeProjectDetails />}
+          />
+          <Route path="tasks" element={<EmployeeTask />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
 
         {/* Default route */}
