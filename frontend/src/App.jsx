@@ -14,7 +14,7 @@ import CreateTask from "./pages/manager/CreateTask";
 import EditTask from "./pages/manager/EditTask";
 import Employees from "./pages/manager/Employees";
 import Profile from "./pages/common/Profile";
-import Projects from "./pages/manager/projects";
+import Projects from "./pages/manager/Projects";
 import EmployeeProjects from "./pages/employee/EmployeeProjects";
 import EmployeeProjectDetails from "./pages/employee/EmployeeProjectDetails";
 import EmployeeTask from "./pages/employee/EmployeeTask";
