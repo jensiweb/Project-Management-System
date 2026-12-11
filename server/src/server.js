@@ -13,7 +13,8 @@ const app = express();
 // CORS configuration
 app.use(
   cors({
-    origin: "https://project-management-system-nine-blush.vercel.app",
+    // origin: "https://project-management-system-nine-blush.vercel.app",
+    origin : "http://localhost:5173",
     credentials: true,
   })
 );
