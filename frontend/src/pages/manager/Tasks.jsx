@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../../context/ToastContext";
 
 const Tasks = () => {
     const [tasks, setTasks] = useState([]);
@@ -11,6 +12,7 @@ const Tasks = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const handleDeleteTask = async (taskId) => {
         const confirmDelete = window.confirm(
@@ -22,12 +24,13 @@ const Tasks = () => {
         try {
             await API.delete(`/tasks/${taskId}`);
 
-            alert("Task deleted successfully");
+            showToast("Task deleted successfully!", "success");
 
             fetchTasks();
         } catch (error) {
-            setError(
-                error.response?.data?.message || "Failed to delete task"
+            showToast(
+                error.response?.data?.message || "Failed to delete task!",
+                "error"
             );
         }
     };

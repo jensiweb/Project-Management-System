@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { LogOut, Check, Rocket } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const Sidebar = ({
     items = [],
@@ -12,14 +13,17 @@ const Sidebar = ({
 }) => {
     const navigate = useNavigate();
     const { setUser } = useAuth();
+    const { showToast } = useToast();
 
     const handleLogout = async () => {
         try {
             await API.post("/auth/logout");
             setUser(null);
+            showToast("Logout successful!", "success");
             navigate("/login", { replace: true });
         } catch (error) {
             console.log("Logout error:", error);
+            showToast("Logout failed. Please try again.", "error");
         }
     };
 
@@ -35,9 +39,8 @@ const Sidebar = ({
 
             {/* Sidebar Container */}
             <aside
-                className={`fixed inset-y-0 left-0 z-30 w-64 bg-[#044434] text-white flex flex-col justify-between shrink-0 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static h-screen select-none ${
-                    isOpen ? "translate-x-0" : "-translate-x-full"
-                }`}
+                className={`fixed inset-y-0 left-0 z-30 w-64 bg-[#044434] text-white flex flex-col justify-between shrink-0 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static h-screen select-none ${isOpen ? "translate-x-0" : "-translate-x-full"
+                    }`}
             >
                 <div>
                     {/* Brand Header */}
@@ -67,10 +70,9 @@ const Sidebar = ({
                                     to={item.path}
                                     onClick={onClose}
                                     className={({ isActive }) =>
-                                        `w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                                            isActive
-                                                ? "bg-[#10b981] text-white shadow-md shadow-emerald-950/20"
-                                                : "text-emerald-100/70 hover:bg-emerald-800/50 hover:text-white"
+                                        `w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive
+                                            ? "bg-[#10b981] text-white shadow-md shadow-emerald-950/20"
+                                            : "text-emerald-100/70 hover:bg-emerald-800/50 hover:text-white"
                                         }`
                                     }
                                 >

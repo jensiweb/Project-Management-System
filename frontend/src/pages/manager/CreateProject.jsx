@@ -2,9 +2,11 @@
 import React, { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../../context/ToastContext";
 
 const CreateProject = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const [formData, setFormData] = useState({
         title: "",
@@ -64,10 +66,11 @@ const CreateProject = () => {
             setError("");
 
             await API.post("/projects", formData);
+            showToast("Project created successfully!", "success");
 
             navigate("/manager/projects");
         } catch (error) {
-            setError(
+            showToast(
                 error.response?.data?.message || "Failed to create project"
             );
         } finally {

@@ -13,6 +13,7 @@ import {
 import API from "../../services/api";
 
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../../context/ToastContext";
 
 const statusColors = {
     planning: "bg-blue-50 text-blue-700 border-blue-200",
@@ -26,6 +27,7 @@ const Projects = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const fetchProjects = async () => {
         try {
@@ -49,6 +51,21 @@ const Projects = () => {
             setError(errMsg);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleDeleteProject = async (projectId) => {
+        try {
+            await API.delete(`/projects/${projectId}`);
+
+            showToast("Project deleted successfully!", "success");
+
+            fetchProjects();
+        } catch (error) {
+            showToast(
+                error.response?.data?.message || "Failed to delete project!",
+                "error"
+            );
         }
     };
 
@@ -215,6 +232,17 @@ const Projects = () => {
                                     className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
                                 >
                                     View Details
+                                </button>
+
+                                <button
+                                    onClick={() => {
+                                        if (window.confirm("Are you sure you want to delete this project?")) {
+                                            handleDeleteProject(project._id);
+                                        }
+                                    }}
+                                    className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+                                >
+                                    Delete Project
                                 </button>
                             </div>
                         </div>

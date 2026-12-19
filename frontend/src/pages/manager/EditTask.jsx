@@ -2,10 +2,12 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const EditTask = () => {
     const { taskId } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -75,11 +77,11 @@ const EditTask = () => {
 
             await API.put(`/tasks/${taskId}`, formData);
 
-            alert("Task updated successfully");
+            showToast("Task updated successfully!", "success");
 
             navigate("/manager/tasks");
         } catch (error) {
-            setError(
+            showToast(
                 error.response?.data?.message || "Failed to update task"
             );
         }

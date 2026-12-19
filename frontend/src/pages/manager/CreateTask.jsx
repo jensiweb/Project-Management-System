@@ -2,10 +2,12 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const CreateTask = () => {
     const { projectId } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const [employees, setEmployees] = useState([]);
 
@@ -61,10 +63,11 @@ const CreateTask = () => {
                 `/tasks/projects/${projectId}`,
                 formData
             );
+            showToast("Task created successfully!", "success");
 
             navigate("/manager/tasks");
         } catch (error) {
-            setError(
+            showToast(
                 error.response?.data?.message ||
                 "Failed to create task"
             );

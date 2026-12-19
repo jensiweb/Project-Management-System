@@ -45,8 +45,9 @@ const Profile = () => {
                 newPassword: "",
                 confirmPassword: "",
             });
+            showToast("Password changed successfully!", "success");
         } catch (error) {
-            setPasswordError(
+            showToast(
                 error.response?.data?.message || "Failed to change password"
             );
         }
@@ -61,7 +62,7 @@ const Profile = () => {
             setProfile(response.data.user);
             setName(response.data.user.name);
         } catch (error) {
-            setError(
+            showToast(
                 error.response?.data?.message || "Failed to fetch profile"
             );
         } finally {
@@ -87,9 +88,9 @@ const Profile = () => {
             setProfile(response.data.user);
             setName(response.data.user.name);
 
-            setMessage("Profile updated successfully");
+            showToast("Profile updated successfully!", "success");
         } catch (error) {
-            setError(
+            showToast(
                 error.response?.data?.message || "Failed to update profile"
             );
         }

@@ -2,9 +2,11 @@
 import React, { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useNavigate, useParams } from "react-router-dom";
+import { useToast } from "../../context/ToastContext";
 
 const EditProject = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const { projectId } = useParams();
     const [employees, setEmployees] = useState([]);
     const [selectedEmployees, setSelectedEmployees] = useState([]);
@@ -101,9 +103,10 @@ const EditProject = () => {
                 ...formData,
                 teamMembers: selectedEmployees,
             });
+            showToast("Project updated successfully!", "success");
             navigate("/manager/projects");
         } catch (error) {
-            setError(
+            showToast(
                 error.response?.data?.message || "Failed to update project"
             );
         } finally {
