@@ -1,6 +1,10 @@
-import { useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import API from "../services/api";
-import AuthContext from "./authContextInstance";
+
+const AuthContext = globalThis.__AUTH_CONTEXT__ || createContext(null);
+if (import.meta.hot) {
+    globalThis.__AUTH_CONTEXT__ = AuthContext;
+}
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);

@@ -2,114 +2,8 @@ import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import nodemailer from "nodemailer";
 import OTP from "../models/OTP.js";
-
-const escapeHtml = (value = "") =>
-  String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
-const buildOtpEmailHtml = ({
-  badge,
-  title,
-  recipientName,
-  description,
-  otp,
-  securityNote,
-}) => `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)}</title>
-</head>
-<body style="margin:0;padding:0;background-color:#f4f7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2937;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f7f6;padding:32px 16px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;box-shadow:0 4px 16px rgba(4,68,52,0.08);">
-          <!-- Header -->
-          <tr>
-            <td style="background-color:#044434;padding:24px 32px;text-align:left;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td>
-                    <span style="display:inline-block;background-color:#10b981;color:#ffffff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:6px;letter-spacing:0.4px;">
-                      ProjectPro
-                    </span>
-                    <div style="color:#a7f3d0;font-size:11px;margin-top:6px;letter-spacing:0.5px;text-transform:uppercase;">
-                      Management System
-                    </div>
-                  </td>
-                  <td align="right" valign="middle">
-                    <span style="display:inline-block;background-color:rgba(16,185,129,0.18);color:#ecfdf5;border:1px solid rgba(167,243,208,0.35);font-size:11px;font-weight:600;padding:5px 12px;border-radius:999px;">
-                      ${escapeHtml(badge)}
-                    </span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- Body -->
-          <tr>
-            <td style="padding:32px;">
-              <h1 style="margin:0 0 12px;font-size:22px;font-weight:700;color:#111827;">
-                ${escapeHtml(title)}
-              </h1>
-              <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563;">
-                Hi <strong style="color:#111827;">${escapeHtml(recipientName)}</strong>,
-              </p>
-              <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#4b5563;">
-                ${escapeHtml(description)}
-              </p>
-
-              <!-- OTP Box -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 24px;">
-                <tr>
-                  <td align="center" style="background-color:#ecfdf5;border:1.5px dashed #10b981;border-radius:12px;padding:20px 16px;">
-                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#047857;margin-bottom:8px;">
-                      Your Verification Code
-                    </div>
-                    <div style="font-size:34px;font-weight:800;letter-spacing:8px;color:#044434;font-family:'Courier New',Courier,monospace;">
-                      ${escapeHtml(otp)}
-                    </div>
-                  </td>
-                </tr>
-              </table>
-
-              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#6b7280;text-align:center;">
-                This OTP is valid for <strong style="color:#044434;">5 minutes</strong>. Please do not share it with anyone.
-              </p>
-
-              <hr style="border:none;border-top:1px solid #f3f4f6;margin:24px 0 16px;" />
-
-              <p style="margin:0;font-size:12px;line-height:1.6;color:#9ca3af;">
-                ${escapeHtml(securityNote)}
-              </p>
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="background-color:#f9fafb;padding:16px 32px;border-top:1px solid #f3f4f6;text-align:center;">
-              <p style="margin:0;font-size:11px;color:#9ca3af;letter-spacing:0.6px;text-transform:uppercase;">
-                ProjectPro &bull; Plan &bull; Track &bull; Achieve
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-`;
+import { sendEmail, sendOtpEmail } from "../utils/sendEmail.js";
 
 export const register = async (req, res) => {
   try {
@@ -191,35 +85,18 @@ export const register = async (req, res) => {
       expiresAt: new Date(Date.now() + 5 * 60 * 1000),
     });
 
-    // Configure email transporter
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-      tls: {
-        rejectUnauthorized: false,
-      },
-    });
-
     try {
-      await transporter.sendMail({
-        from: process.env.EMAIL_USER,
+      await sendOtpEmail({
         to: normalizedEmail,
         subject: "Registration OTP Verification",
-        html: buildOtpEmailHtml({
-          badge: "Registration",
-          title: "Verify Your Email",
-          recipientName: normalizedName,
-          description:
-            "Thank you for creating a ProjectPro account. Enter the verification code below to complete your registration.",
-          otp,
-          securityNote:
-            "If you did not attempt to create an account with this email address, you can safely ignore this message.",
-        }),
+        badge: "Registration",
+        title: "Verify Your Email",
+        recipientName: normalizedName,
+        description:
+          "Thank you for creating a ProjectPro account. Enter the verification code below to complete your registration.",
+        otp,
+        securityNote:
+          "If you did not attempt to create an account with this email address, you can safely ignore this message.",
       });
     } catch (emailError) {
       await OTP.deleteMany({
@@ -408,36 +285,19 @@ export const login = async (req, res) => {
       expiresAt: new Date(Date.now() + 5 * 60 * 1000),
     });
 
-    // 9. Configure email transporter
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-      tls: {
-        rejectUnauthorized: false,
-      },
-    });
-
-    // 10. Send OTP email
+    // 9. Send OTP email
     try {
-      await transporter.sendMail({
-        from: process.env.EMAIL_USER,
+      await sendOtpEmail({
         to: normalizedEmail,
         subject: "Login OTP Verification",
-        html: buildOtpEmailHtml({
-          badge: "Login Security",
-          title: "Login Verification",
-          recipientName: user.name || "User",
-          description:
-            "We received a sign-in request for your ProjectPro account. Enter the verification code below to continue.",
-          otp,
-          securityNote:
-            "If you did not attempt to sign in, please ignore this email and consider changing your password.",
-        }),
+        badge: "Login Security",
+        title: "Login Verification",
+        recipientName: user.name || "User",
+        description:
+          "We received a sign-in request for your ProjectPro account. Enter the verification code below to continue.",
+        otp,
+        securityNote:
+          "If you did not attempt to sign in, please ignore this email and consider changing your password.",
       });
     } catch (emailError) {
       await OTP.deleteMany({
@@ -712,27 +572,11 @@ export const forgotPassword = async (req, res) => {
     // 7. Create reset link
     const resetLink = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
 
-    // 8. Configure email transporter
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-
-      tls: {
-        rejectUnauthorized: false,
-      },
-    });
-
-    // 9. Send reset email
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
+    // 8. Send reset email
+    await sendEmail({
       to: user.email,
       subject: "Password Reset Request",
+      text: `You requested to reset your password. Reset link (expires in 15 minutes): ${resetLink}`,
       html: `
         <h2>Reset Your Password</h2>
         <p>You requested to reset your password.</p>
