@@ -49,6 +49,7 @@ const Projects = () => {
                 err.message ||
                 "Failed to fetch projects. Please verify your connection or login session.";
             setError(errMsg);
+            showToast(errMsg, "error");
         } finally {
             setLoading(false);
         }

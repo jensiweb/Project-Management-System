@@ -33,9 +33,10 @@ const CreateTask = () => {
             setEmployees(projectMembers);
         } catch (error) {
             console.log("Fetch project employees error:", error);
-            setError(
-                error.response?.data?.message || "Failed to fetch project employees"
-            );
+            const msg =
+                error.response?.data?.message || "Failed to fetch project employees";
+            setError(msg);
+            showToast(msg, "error");
         }
     };
 
@@ -69,7 +70,8 @@ const CreateTask = () => {
         } catch (error) {
             showToast(
                 error.response?.data?.message ||
-                "Failed to create task"
+                "Failed to create task",
+                "error"
             );
         } finally {
             setSaving(false);

@@ -11,6 +11,7 @@ import {
     ArrowRight,
 } from "lucide-react";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const statusStyles = {
     planning: "bg-blue-50 text-blue-700 border-blue-200",
@@ -24,6 +25,7 @@ const EmployeeProjects = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const fetchProjects = async () => {
         try {
@@ -34,9 +36,9 @@ const EmployeeProjects = () => {
 
             setProjects(response.data.projects || []);
         } catch (error) {
-            setError(
-                error.response?.data?.message || "Failed to fetch projects"
-            );
+            const msg = error.response?.data?.message || "Failed to fetch projects";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }

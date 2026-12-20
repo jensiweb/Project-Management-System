@@ -75,6 +75,10 @@ const EditProject = () => {
             );
         } catch (error) {
             console.error("Error fetching project data:", error);
+            showToast(
+                error.response?.data?.message || "Failed to load project data",
+                "error"
+            );
         } finally {
             setLoading(false);
         }
@@ -107,7 +111,8 @@ const EditProject = () => {
             navigate("/manager/projects");
         } catch (error) {
             showToast(
-                error.response?.data?.message || "Failed to update project"
+                error.response?.data?.message || "Failed to update project",
+                "error"
             );
         } finally {
             setSaving(false);

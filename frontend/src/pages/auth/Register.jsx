@@ -38,6 +38,7 @@ const Register = () => {
 
         if (formData.password !== formData.confirmPassword) {
             setError("Passwords do not match");
+            showToast("Passwords do not match", "error");
             return;
         }
 
@@ -54,9 +55,9 @@ const Register = () => {
             showToast("OTP sent to your email!", "success");
 
         } catch (error) {
-            setError(
-                error.response?.data?.message || "Registration failed"
-            );
+            const msg = error.response?.data?.message || "Registration failed";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }

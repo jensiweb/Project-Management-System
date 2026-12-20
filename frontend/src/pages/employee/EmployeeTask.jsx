@@ -10,6 +10,7 @@ import {
     ClipboardList,
 } from "lucide-react";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const priorityStyles = {
     high: "bg-red-50 text-red-700 border-red-200",
@@ -29,6 +30,7 @@ const EmployeeTask = () => {
     const [updatingTaskId, setUpdatingTaskId] = useState(null);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const { showToast } = useToast();
 
     // Fetch employee tasks
     const fetchTasks = async () => {
@@ -40,9 +42,9 @@ const EmployeeTask = () => {
 
             setTasks(response.data.tasks || []);
         } catch (error) {
-            setError(
-                error.response?.data?.message || "Failed to fetch tasks"
-            );
+            const msg = error.response?.data?.message || "Failed to fetch tasks";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }
@@ -59,13 +61,15 @@ const EmployeeTask = () => {
             });
 
             setSuccess("Task status updated successfully!");
+            showToast("Task status updated successfully!", "success");
 
             await fetchTasks();
         } catch (error) {
-            setError(
+            const msg =
                 error.response?.data?.message ||
-                "Failed to update task status"
-            );
+                "Failed to update task status";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setUpdatingTaskId(null);
         }

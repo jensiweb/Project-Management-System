@@ -31,7 +31,9 @@ const CreateProject = () => {
             );
         } catch (error) {
             console.error("Fetch employees error:", error);
-            setError("Failed to load employees");
+            const msg = error.response?.data?.message || "Failed to load employees";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setEmployeesLoading(false);
         }
@@ -71,7 +73,8 @@ const CreateProject = () => {
             navigate("/manager/projects");
         } catch (error) {
             showToast(
-                error.response?.data?.message || "Failed to create project"
+                error.response?.data?.message || "Failed to create project",
+                "error"
             );
         } finally {
             setLoading(false);

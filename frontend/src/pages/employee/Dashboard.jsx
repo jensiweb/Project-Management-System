@@ -13,6 +13,7 @@ import {
     AlertCircle,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
 import API from "../../services/api";
 import StatCard from "../../components/common/StatCard";
 
@@ -22,6 +23,7 @@ const EmployeeDashboard = () => {
     const [error, setError] = useState("");
 
     const { user } = useAuth();
+    const { showToast } = useToast();
 
     // Fetch employee dashboard statistics
     const fetchDashboard = async () => {
@@ -31,10 +33,11 @@ const EmployeeDashboard = () => {
             const response = await API.get("/users/employee/dashboard");
             setDashboard(response.data.dashboard);
         } catch (error) {
-            setError(
+            const msg =
                 error.response?.data?.message ||
-                "Failed to load dashboard"
-            );
+                "Failed to load dashboard";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }

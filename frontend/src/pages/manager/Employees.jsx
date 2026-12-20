@@ -1,11 +1,13 @@
 
 import React, { useEffect, useState } from "react";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const Employees = () => {
     const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const { showToast } = useToast();
 
     const fetchEmployees = async () => {
         try {
@@ -16,10 +18,11 @@ const Employees = () => {
 
             setEmployees(response.data.employees || []);
         } catch (error) {
-            setError(
+            const msg =
                 error.response?.data?.message ||
-                "Failed to fetch employees"
-            );
+                "Failed to fetch employees";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }

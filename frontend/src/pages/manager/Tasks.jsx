@@ -44,9 +44,9 @@ const Tasks = () => {
 
             setProjects(response.data.projects || []);
         } catch (error) {
-            setError(
-                error.response?.data?.message || "Failed to fetch projects"
-            );
+            const msg = error.response?.data?.message || "Failed to fetch projects";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }
@@ -69,9 +69,9 @@ const Tasks = () => {
 
             setTasks(response.data.tasks || []);
         } catch (error) {
-            setError(
-                error.response?.data?.message || "Failed to fetch tasks"
-            );
+            const msg = error.response?.data?.message || "Failed to fetch tasks";
+            setError(msg);
+            showToast(msg, "error");
             setTasks([]);
         } finally {
             setLoading(false);

@@ -12,6 +12,7 @@ import {
     Mail,
 } from "lucide-react";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const statusStyles = {
     planning: "bg-blue-50 text-blue-700 border-blue-200",
@@ -27,6 +28,7 @@ const EmployeeProjectDetails = () => {
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const { showToast } = useToast();
 
     const fetchProject = async () => {
         try {
@@ -39,10 +41,11 @@ const EmployeeProjectDetails = () => {
 
             setProject(response.data.project);
         } catch (error) {
-            setError(
+            const msg =
                 error.response?.data?.message ||
-                "Failed to fetch project details"
-            );
+                "Failed to fetch project details";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }
@@ -185,10 +188,9 @@ const EmployeeProjectDetails = () => {
                     </div>
 
                     <span
-                        className={`self-start px-3 py-1 rounded-full text-xs font-semibold border capitalize shrink-0 ${
-                            statusStyles[project.status] ||
+                        className={`self-start px-3 py-1 rounded-full text-xs font-semibold border capitalize shrink-0 ${statusStyles[project.status] ||
                             "bg-gray-100 text-gray-700 border-gray-200"
-                        }`}
+                            }`}
                     >
                         {project.status || "planning"}
                     </span>

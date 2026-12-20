@@ -51,9 +51,10 @@ const EditTask = () => {
                 setEmployees(projectResponse.data.project.teamMembers || []);
 
             } catch (error) {
-                setError(
-                    error.response?.data?.message || "Failed to fetch task"
-                );
+                const msg =
+                    error.response?.data?.message || "Failed to fetch task";
+                setError(msg);
+                showToast(msg, "error");
             } finally {
                 setLoading(false);
             }
@@ -82,7 +83,8 @@ const EditTask = () => {
             navigate("/manager/tasks");
         } catch (error) {
             showToast(
-                error.response?.data?.message || "Failed to update task"
+                error.response?.data?.message || "Failed to update task",
+                "error"
             );
         }
     };

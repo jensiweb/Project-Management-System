@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const ProjectDetails = () => {
     const { projectId } = useParams();
@@ -10,6 +11,7 @@ const ProjectDetails = () => {
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const { showToast } = useToast();
 
     // Fetch project details
     const fetchProjectDetails = async () => {
@@ -18,10 +20,11 @@ const ProjectDetails = () => {
 
             setProject(response.data.project);
         } catch (error) {
-            setError(
+            const msg =
                 error.response?.data?.message ||
-                "Failed to load project details"
-            );
+                "Failed to load project details";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }

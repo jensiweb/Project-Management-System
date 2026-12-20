@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import API from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const Profile = () => {
     const [profile, setProfile] = useState({
@@ -11,6 +12,7 @@ const Profile = () => {
 
     const [name, setName] = useState("");
     const [loading, setLoading] = useState(true);
+    const { showToast } = useToast();
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [passwordData, setPasswordData] = useState({
@@ -48,7 +50,8 @@ const Profile = () => {
             showToast("Password changed successfully!", "success");
         } catch (error) {
             showToast(
-                error.response?.data?.message || "Failed to change password"
+                error.response?.data?.message || "Failed to change password",
+                "error"
             );
         }
     };
@@ -63,7 +66,8 @@ const Profile = () => {
             setName(response.data.user.name);
         } catch (error) {
             showToast(
-                error.response?.data?.message || "Failed to fetch profile"
+                error.response?.data?.message || "Failed to fetch profile",
+                "error"
             );
         } finally {
             setLoading(false);
@@ -91,7 +95,8 @@ const Profile = () => {
             showToast("Profile updated successfully!", "success");
         } catch (error) {
             showToast(
-                error.response?.data?.message || "Failed to update profile"
+                error.response?.data?.message || "Failed to update profile",
+                "error"
             );
         }
     };

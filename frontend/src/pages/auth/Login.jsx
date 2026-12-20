@@ -44,9 +44,9 @@ const Login = () => {
             showToast("OTP sent to your email!", "success");
 
         } catch (error) {
-            setError(
-                error.response?.data?.message || "Login failed"
-            );
+            const msg = error.response?.data?.message || "Login failed";
+            setError(msg);
+            showToast(msg, "error");
         } finally {
             setLoading(false);
         }
