@@ -1,27 +1,59 @@
 import nodemailer from "nodemailer";
 
-const createEmailTransporter = () => {
-  const emailUser = process.env.EMAIL_USER?.trim();
-  const emailPass = process.env.EMAIL_PASS?.replace(/\s+/g, "");
+export const sendEmail = async ({ to, subject, text, html }) => {
+  const emailUser = "jensipatel0404@gmail.com";
+  const emailPass = process.env.BREVO_API_KEY?.replace(/\s+/g, "");
 
   if (!emailUser || !emailPass) {
-    throw new Error("EMAIL_USER or EMAIL_PASS is not configured");
+    throw new Error("EMAIL_USER or BREVO_API_KEY is not configured");
   }
 
   const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
+    host: "smtp-relay.brevo.com",
+    port: 587,
+    secure: false, // TLS via STARTTLS on port 587
     auth: {
-      user: emailUser,
-      pass: emailPass,
-    },
-    tls: {
-      rejectUnauthorized: false,
+      user: "c9be6a001@smtp-brevo.com",
+      pass: "xsmtpsib-88cff4bad9770aee2e6791bf5a53eb4b335fcbd5751ada23e7f3a525357df784-KypMrbh5AIIjqo7J",
     },
   });
 
-  return { transporter, emailUser };
+  const info = await transporter.sendMail({
+    from: `"ProjectPro" <${emailUser}>`,
+    to,
+    subject,
+    ...(text ? { text } : {}),
+    html,
+  });
+
+  return info;
+};
+
+export const sendOtpEmail = async ({
+  to,
+  subject,
+  badge,
+  title,
+  recipientName,
+  description,
+  otp,
+  securityNote,
+}) => {
+  return sendEmail({
+    to,
+    subject,
+
+    text: `Hi ${recipientName}, your ProjectPro ${badge.toLowerCase()} OTP is ${otp}. This code expires in 5 minutes.`,
+
+    html: buildOtpEmailHtml({
+      badge,
+      title,
+      recipientName,
+      description,
+      otp,
+      securityNote,
+    }),
+  });
 };
 
 const escapeHtml = (value = "") =>
@@ -82,7 +114,9 @@ export const buildOtpEmailHtml = ({
                 ${escapeHtml(title)}
               </h1>
               <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563;">
-                Hi <strong style="color:#111827;">${escapeHtml(recipientName)}</strong>,
+                Hi <strong style="color:#111827;">${escapeHtml(
+                  recipientName
+                )}</strong>,
               </p>
               <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#4b5563;">
                 ${escapeHtml(description)}
@@ -129,53 +163,3 @@ export const buildOtpEmailHtml = ({
 </body>
 </html>
 `;
-
-/**
- * Send an email using Nodemailer.
- */
-export const sendEmail = async ({ to, subject, text, html }) => {
-  const { transporter, emailUser } = createEmailTransporter();
-
-  const info = await transporter.sendMail({
-    from: `"ProjectPro" <${emailUser}>`,
-    to,
-    subject,
-    ...(text ? { text } : {}),
-    html,
-  });
-
-
-  if (info.rejected?.length) {
-    throw new Error(`Email rejected by SMTP server: ${info.rejected.join(", ")}`);
-  }
-
-  return info;
-};
-
-/**
- * Send a styled OTP verification email for registration or login.
- */
-export const sendOtpEmail = async ({
-  to,
-  subject,
-  badge,
-  title,
-  recipientName,
-  description,
-  otp,
-  securityNote,
-}) => {
-  return sendEmail({
-    to,
-    subject,
-    text: `Hi ${recipientName}, your ProjectPro ${badge.toLowerCase()} OTP is ${otp}. This code expires in 5 minutes.`,
-    html: buildOtpEmailHtml({
-      badge,
-      title,
-      recipientName,
-      description,
-      otp,
-      securityNote,
-    }),
-  });
-};
