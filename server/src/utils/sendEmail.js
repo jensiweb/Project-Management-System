@@ -14,7 +14,7 @@ export const sendEmail = async ({ to, subject, text, html }) => {
     secure: false, // TLS via STARTTLS on port 587
     auth: {
       user: "c9be6a001@smtp-brevo.com",
-      pass: "xsmtpsib-88cff4bad9770aee2e6791bf5a53eb4b335fcbd5751ada23e7f3a525357df784-KypMrbh5AIIjqo7J",
+      pass: process.env.BREVO_API_KEY,
     },
   });
 
