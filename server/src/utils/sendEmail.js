@@ -19,7 +19,7 @@ export const sendEmail = async ({ to, subject, text, html }) => {
       requireTLS: true,
       auth: {
         user: "c9be6a001@smtp-brevo.com",
-        pass: "xsmtpsib-88cff4bad9770aee2e6791bf5a53eb4b335fcbd5751ada23e7f3a525357df784-tgEiYLSZuuTnrtxl",
+        pass: process.env.BREVO_SMTP_KEY,
       },
     });
 
