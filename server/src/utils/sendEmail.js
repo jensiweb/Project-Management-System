@@ -15,13 +15,11 @@ export const sendEmail = async ({ to, subject, text, html }) => {
     const transporter = nodemailer.createTransport({
       host: "smtp-relay.brevo.com",
       port: 587,
-      secure: false,
+      secure: false, // port 587 upgrades with STARTTLS
+      requireTLS: true,
       auth: {
-        user: smtpUser,
-        pass: smtpKey,
-      },
-      tls: {
-        rejectUnauthorized: true,
+        user: "c9be6a001@smtp-brevo.com",
+        pass: "xsmtpsib-88cff4bad9770aee2e6791bf5a53eb4b335fcbd5751ada23e7f3a525357df784-tgEiYLSZuuTnrtxl",
       },
     });
 
@@ -32,7 +30,7 @@ export const sendEmail = async ({ to, subject, text, html }) => {
     console.log("✅ Brevo SMTP connection successful");
 
     const info = await transporter.sendMail({
-      from: `"ProjectPro" <${senderEmail}>`,
+      from: `Global LLP<jensipatel0404@gmail.com>`,
       to,
       subject,
       ...(text ? { text } : {}),
