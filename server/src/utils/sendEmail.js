@@ -6,7 +6,7 @@ export const sendEmail = async ({ to, subject, text, html }) => {
     console.log("📧 Starting email sending...");
 
     const apiKey =
-      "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";
+      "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";
     const senderEmail = "jensipatel0404@gmail.com";
 
     if (!apiKey || !senderEmail) {
