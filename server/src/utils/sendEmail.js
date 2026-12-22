@@ -1,52 +1,54 @@
-import nodemailer from "nodemailer";
+// Node 18+ (built-in fetch). No nodemailer needed.
+// .env: BREVO_API_KEY=xkeysib-...   EMAIL_USER=your-verified-sender@example.com
 
 export const sendEmail = async ({ to, subject, text, html }) => {
   try {
     console.log("📧 Starting email sending...");
 
-    const smtpUser = process.env.BREVO_SMTP_USER?.trim();
-    const smtpKey = process.env.BREVO_SMTP_KEY?.trim();
-    const senderEmail = process.env.EMAIL_USER?.trim();
+    const apiKey =
+      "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";
+    const senderEmail = "jensipatel0404@gmail.com";
 
-    if (!smtpUser || !smtpKey || !senderEmail) {
-      throw new Error("Brevo SMTP credentials or sender email missing");
+    if (!apiKey || !senderEmail) {
+      throw new Error("Brevo API key or sender email missing");
     }
 
-    const transporter = nodemailer.createTransport({
-      host: "smtp-relay.brevo.com",
-      port: 587,
-      secure: false, // port 587 upgrades with STARTTLS
-      requireTLS: true,
-      auth: {
-        user: "c9be6a001@smtp-brevo.com",
-        pass: process.env.BREVO_SMTP_KEY,
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "api-key": apiKey,
       },
+      body: JSON.stringify({
+        sender: { name: "Global LLP", email: senderEmail },
+        to: (Array.isArray(to) ? to : [to]).map((email) => ({ email })),
+        subject,
+        ...(text ? { textContent: text } : {}),
+        ...(html ? { htmlContent: html } : {}),
+      }),
+      signal: AbortSignal.timeout(15000),
     });
 
-    console.log("🔌 Checking Brevo SMTP connection...");
+    const data = await response.json().catch(() => ({}));
 
-    await transporter.verify();
+    if (!response.ok) {
+      const error = new Error(
+        data.message || `Brevo API error ${response.status}`
+      );
+      error.code = data.code || response.status;
+      throw error;
+    }
 
-    console.log("✅ Brevo SMTP connection successful");
-
-    const info = await transporter.sendMail({
-      from: `Global LLP<jensipatel0404@gmail.com>`,
-      to,
-      subject,
-      ...(text ? { text } : {}),
-      html,
-    });
-
-    console.log("✅ Email sent successfully");
-    console.log("Message ID:", info.messageId);
+    console.log("✅ Email accepted by Brevo");
+    console.log("Message ID:", data.messageId);
     console.log("Recipient:", to);
 
-    return info;
+    return data;
   } catch (error) {
     console.error("❌ Email sending failed!");
     console.error("Error code:", error.code);
     console.error("Error message:", error.message);
-
     throw error;
   }
 };
@@ -78,7 +80,6 @@ ProjectPro Team`,
     });
 
     console.log("✅ OTP email sent successfully");
-
     return result;
   } catch (error) {
     console.error("❌ OTP email failed:", error.message);
